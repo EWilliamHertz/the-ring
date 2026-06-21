@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                  String         @id @default(uuid())
+  nickname            String         @unique
+  password            String
+  countryFlag         String
+  role                String         @default("MEMBER")
+  euros               Int            @default(0)
+  goldPieces          Int            @default(0)
+  lastLoginDate       DateTime       @default(now())
+  lastRewardClaimedAt DateTime       @default(now())
+  createdAt           DateTime       @default(now())
+  ringId              String?
+  color               String         @default("bg-cyan-500")
+  mapX                Float          @default(0)
+  mapY                Float          @default(0)
+  contributions       Contribution[]
+  generators          Generator[]
+  proposals           Proposal[]
+  ring                Ring?          @relation(fields: [ringId], references: [id])
+}
+
+model Generator {
+  id          String   @id @default(uuid())
+  name        String
+  type        String   // MINER, SHOP, GENERATOR
+  baseRate    Int      @default(1)
+  level       Int      @default(1)
+  upgradeCost Int      @default(100)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Skill {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  level       Int      @default(0)
+  ringId      String
+  ring        Ring     @relation(fields: [ringId], references: [id])
+}
+
+model SyndicateUpgrade {
+  id          String   @id @default(uuid())
+  name        String
+  level       Int      @default(0)
+  ringId      String
+  ring        Ring     @relation(fields: [ringId], references: [id])
+}
+
+model Ring {
+  id          String             @id @default(uuid())
+  name        String
+  status      String             @default("FILLING")
+  memberCount Int                @default(0)
+  createdAt   DateTime           @default(now())
+  weeklyQuota Int                @default(1000)
+  proposals   Proposal[]
+  treasury    Treasury?
+  members     User[]
+  skills      Skill[]
+  upgrades    SyndicateUpgrade[]
+}
+
+model Treasury {
+  id      String @id @default(uuid())
+  balance Float  @default(0.0)
+  ringId  String @unique
+  ring    Ring   @relation(fields: [ringId], references: [id])
+}
+
+model Contribution {
+  id        String   @id @default(uuid())
+  amount    Int
+  currency  String
+  createdAt DateTime @default(now())
+  userId    String
+  ringId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Proposal {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  amount      Int
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  userId      String
+  ringId      String
+  ring        Ring     @relation(fields: [ringId], references: [id])
+  creator     User     @relation(fields: [userId], references: [id])
+}
